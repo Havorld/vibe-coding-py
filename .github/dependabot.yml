@@ -1,0 +1,14 @@
+# Dependabot：自动提 PR 升级依赖与 Actions，与 requirements 的版本钉死互补。
+version: 2
+updates:
+  # GitHub Actions（如 actions/checkout、setup-python）。
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Python 依赖（requirements*.txt）。
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"

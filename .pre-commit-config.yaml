@@ -1,0 +1,42 @@
+# 本地提交门禁：commit 前自动跑 ruff + 卫生检查 + mypy。
+# 启用方式：
+#   pip install -r requirements-dev.txt
+#   pre-commit install
+# 手动全量运行：
+#   pre-commit run --all-files
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.15
+    hooks:
+      # 先按 pyproject.toml 规则做 lint 自动修复（v0.15 官方 id 为 ruff-check）。
+      # files 仅作用于 tools/ 与 src/ 下的 Python 文件，与 CI 检查路径一致。
+      - id: ruff-check
+        args: ["--fix"]
+        files: ^(tools|src)/.*\.py$
+      # 再做格式化（唯一格式化器，等价于 Black 但同源）。
+      - id: ruff-format
+        files: ^(tools|src)/.*\.py$
+
+  # 通用卫生检查（作用于全仓库相应文件类型）。
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: ["--markdown-linebreak-ext=md"]
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+
+  # 静态类型检查，仅覆盖模板工具。
+  # 用固定路径整体分析（pass_filenames=false），避免按单文件传参时
+  # 相对导入报 "relative import beyond top-level package"。
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.11.2
+    hooks:
+      - id: mypy
+        files: ^tools/vibe/.*\.py$
+        pass_filenames: false
+        args: ["tools/vibe"]

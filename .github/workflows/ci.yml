@@ -1,0 +1,74 @@
+name: CI
+
+# 触发：任意分支 push、PR、手动。
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Job1：静态检查（lint）。
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements-dev.txt
+      - name: 安装开发依赖
+        run: pip install -r requirements-dev.txt
+      - name: Ruff lint（tools 工具 + src 业务）
+        run: ruff check tools src
+      - name: Ruff 格式化检查（防止未排版代码合入）
+        run: ruff format --check tools src
+      - name: Mypy 类型检查（模板工具）
+        run: mypy tools/vibe
+
+  # Job2：单元测试 + 覆盖率。
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements-dev.txt
+      - name: 安装开发依赖
+        run: pip install -r requirements-dev.txt
+      - name: 运行 pytest
+        run: pytest
+
+  # Job3：依赖安装 + 编译可用性。
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+      - name: 安装运行时依赖
+        run: pip install -r requirements.txt
+      - name: 编译检查（tools 工具 + src 业务）
+        run: python -m compileall -q tools src
+
+  # Job4：安全扫描（依赖 CVE + 代码风险）。
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: requirements-dev.txt
+      - name: 安装开发依赖
+        run: pip install -r requirements-dev.txt
+      - name: pip-audit（依赖漏洞）
+        run: pip-audit -r requirements.txt
+      - name: bandit（代码安全）
+        run: bandit -c pyproject.toml -r tools src

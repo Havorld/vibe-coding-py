@@ -1,0 +1,86 @@
+{
+  "project": "vibe-coding-py",
+  "last_updated": "2026-05-29",
+  "rules": {
+    "single_active_feature_per_area": true,
+    "passing_requires_evidence": true,
+    "sync_progress_on_status_change": true
+  },
+  "status_legend": {
+    "not_started": "功能尚未开始。",
+    "in_progress": "功能正在实现中。",
+    "blocked": "受阻，需先解决阻塞项。",
+    "passing": "验证通过且已附证据。"
+  },
+  "features": [
+    {
+      "id": "tpl-001",
+      "priority": 1,
+      "area": "template",
+      "title": "建立标准项目骨架",
+      "user_visible_behavior": "初始化后可直接使用标准目录与文档结构。",
+      "status": "passing",
+      "verification": [
+        "创建项目后检查目录树与模板文件是否齐全。",
+        "执行基础命令，确认工具链可用。"
+      ],
+      "evidence": [
+        "src 下 core/services/utils/cli.py 已就位，docs/handoff 三类文档齐全。"
+      ],
+      "blocker": "",
+      "notes": "作为模板自带的已完成示例条目，演示 passing + 证据的标准形态。"
+    },
+    {
+      "id": "tpl-002",
+      "priority": 2,
+      "area": "automation",
+      "title": "实现 CLI 自动状态流转",
+      "user_visible_behavior": "开发者可通过命令更新 feature 与 progress。",
+      "status": "passing",
+      "verification": [
+        "执行 vibe start <feature_id> 后状态切换为 in_progress。",
+        "执行 vibe pass <feature_id> --evidence 后状态切换为 passing 并记录证据。"
+      ],
+      "evidence": [
+        "已实测 vibe start/pass/sync/check/load-context 全部命令输出正常。"
+      ],
+      "blocker": "",
+      "notes": ""
+    },
+    {
+      "id": "tpl-003",
+      "priority": 3,
+      "area": "hooks",
+      "title": "会话自动化上下文恢复",
+      "user_visible_behavior": "会话开始自动提示上下文，会话结束自动提示收尾检查。",
+      "status": "passing",
+      "verification": [
+        "触发 SessionStart hook，确认输出上下文摘要。",
+        "触发 Stop hook，确认输出收尾检查建议。"
+      ],
+      "evidence": [
+        ".claude/settings.json 已配置 SessionStart/Stop hooks 调用 vibe load-context / auto-save。"
+      ],
+      "blocker": "",
+      "notes": "使用模板时可将本条改回 not_started，并新增你自己的业务 feature。"
+    },
+    {
+      "id": "tpl-004",
+      "priority": 4,
+      "area": "quality",
+      "title": "建立测试/类型/安全质量层",
+      "user_visible_behavior": "pytest、mypy、安全扫描可通过 vibe 子命令与 CI 运行。",
+      "status": "passing",
+      "verification": [
+        "运行 vibe test 后 pytest 全绿。",
+        "运行 mypy tools/vibe 无错误。",
+        "pre-commit run --all-files 全部通过。"
+      ],
+      "evidence": [
+        "tests/ 覆盖 feature_tracker/gate_checker/progress_writer/cli；CI 增 test 与 security job。"
+      ],
+      "blocker": "",
+      "notes": ""
+    }
+  ]
+}
